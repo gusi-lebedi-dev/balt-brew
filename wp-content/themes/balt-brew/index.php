@@ -118,7 +118,7 @@ foreach (['products', 'about', 'news', 'video', 'author'] as $home_section) {
             <h2 class="about__title gold-title"><?php echo baltic_option_text('about_title', 'о нас'); ?></h2>
 
             <?php if ($about_tabs) : ?>
-                <div class="about__tabs-shell">
+                <div class="about__tabs-shell<?php echo count($about_tabs) > 4 ? ' about__tabs-shell--scrollable' : ''; ?>">
                     <button type="button" class="about__tabs-arrow about__tabs-arrow--prev" aria-label="Предыдущий раздел">
                         <img src="<?php echo esc_url(baltic_asset('images/left-arrow.png')); ?>" alt="">
                     </button>
