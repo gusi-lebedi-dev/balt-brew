@@ -271,74 +271,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (aboutTabs.length && aboutPanels.length) {
         const tabs = Array.from(aboutTabs);
-        const tabList = tabs[0].parentElement;
         const desktopTabs = window.matchMedia('(min-width: 769px)');
-        const scrollableTabs = tabs.length > 4;
-        const updateTabArrows = () => {
+        const visibleTabCount = 4;
+        let firstVisibleTab = 0;
+        const updateTabWindow = () => {
             const desktop = desktopTabs.matches;
-            const maxScroll = tabList.scrollWidth - tabList.clientWidth;
+            const lastStart = Math.max(0, tabs.length - visibleTabCount);
+            firstVisibleTab = Math.max(0, Math.min(firstVisibleTab, lastStart));
+            const activeVisible = tabs.some((tab, index) => index >= firstVisibleTab
+                && index < firstVisibleTab + visibleTabCount && tab.getAttribute('aria-selected') === 'true');
+            tabs.forEach((tab, index) => {
+                const outside = index < firstVisibleTab || index >= firstVisibleTab + visibleTabCount;
+                const selected = tab.getAttribute('aria-selected') === 'true';
+                tab.classList.toggle('about__card--outside-window', outside);
+                tab.tabIndex = desktop
+                    ? (!outside && (selected || (!activeVisible && index === firstVisibleTab)) ? 0 : -1)
+                    : (selected ? 0 : -1);
+            });
             if (aboutPrevButton) {
-                aboutPrevButton.disabled = desktop && (!scrollableTabs || tabList.scrollLeft <= 1);
-                aboutPrevButton.setAttribute('aria-label', desktop ? 'Прокрутить вкладки влево' : 'Предыдущий раздел');
+                aboutPrevButton.disabled = desktop && firstVisibleTab === 0;
+                aboutPrevButton.setAttribute('aria-label', desktop ? 'Предыдущие вкладки' : 'Предыдущий раздел');
             }
             if (aboutNextButton) {
-                aboutNextButton.disabled = desktop && (!scrollableTabs || tabList.scrollLeft >= maxScroll - 1);
-                aboutNextButton.setAttribute('aria-label', desktop ? 'Прокрутить вкладки вправо' : 'Следующий раздел');
+                aboutNextButton.disabled = desktop && firstVisibleTab === lastStart;
+                aboutNextButton.setAttribute('aria-label', desktop ? 'Следующие вкладки' : 'Следующий раздел');
             }
         };
-        let tabDrag = null;
-        let suppressTabClick = false;
-        const finishTabDrag = (event) => {
-            if (!tabDrag || (event.pointerId !== undefined && event.pointerId !== tabDrag.id)) return;
-            const drag = tabDrag;
-            tabDrag = null;
-            suppressTabClick = drag.moved;
-            tabList.classList.remove('about__tabs--dragging');
-            if (tabList.hasPointerCapture(drag.id)) tabList.releasePointerCapture(drag.id);
-        };
-
-        tabList.addEventListener('pointerdown', (event) => {
-            suppressTabClick = false;
-            if (event.pointerType !== 'mouse' || event.button !== 0
-                || !desktopTabs.matches || !scrollableTabs
-                || tabList.scrollWidth <= tabList.clientWidth) return;
-            tabDrag = { id: event.pointerId, x: event.clientX, scrollLeft: tabList.scrollLeft, moved: false };
-        });
-        window.addEventListener('pointermove', (event) => {
-            if (!tabDrag || event.pointerId !== tabDrag.id) return;
-            if (!(event.buttons & 1)) {
-                finishTabDrag(event);
-                return;
-            }
-            const distance = event.clientX - tabDrag.x;
-            if (!tabDrag.moved && Math.abs(distance) < 5) return;
-            if (!tabDrag.moved) {
-                tabDrag.moved = true;
-                tabList.setPointerCapture(event.pointerId);
-                tabList.classList.add('about__tabs--dragging');
-            }
-            tabList.scrollLeft = tabDrag.scrollLeft - distance;
-            event.preventDefault();
-        });
-        window.addEventListener('pointerup', finishTabDrag);
-        window.addEventListener('pointercancel', finishTabDrag);
-        window.addEventListener('blur', finishTabDrag);
-        tabList.addEventListener('lostpointercapture', finishTabDrag);
-        tabList.addEventListener('click', (event) => {
-            // A drag must not activate the tab under the released mouse button.
-            if (!suppressTabClick || event.detail === 0) return;
-            suppressTabClick = false;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }, true);
-
         const revealAboutTab = (tab) => {
-            const list = tab.parentElement;
-            const bounds = list.getBoundingClientRect();
-            const card = tab.getBoundingClientRect();
-            if (card.left < bounds.left || card.right > bounds.right) {
-                list.scrollLeft += card.left - bounds.left - (list.clientWidth - card.width) / 2;
-            }
+            const index = tabs.indexOf(tab);
+            if (index < firstVisibleTab) firstVisibleTab = index;
+            if (index >= firstVisibleTab + visibleTabCount) firstVisibleTab = index - visibleTabCount + 1;
+            updateTabWindow();
         };
 
         const cycleAboutTab = (step) => {
@@ -361,9 +324,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 aboutPanels.forEach((panel) => {
                     panel.classList.toggle('about__panel--active', panel.dataset.aboutPanel === tabId);
                 });
+                revealAboutTab(tab);
                 requestAnimationFrame(() => {
-                    revealAboutTab(tab);
-                    updateTabArrows();
                     const activePanel = Array.from(aboutPanels).find((panel) => panel.dataset.aboutPanel === tabId);
                     activePanel?.dispatchEvent(new Event('about:panel-visible'));
                 });
@@ -387,23 +349,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 cycleAboutTab(direction);
                 return;
             }
-            if (!scrollableTabs) return;
-            const step = tabs[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(tabList).columnGap) || 0);
-            tabList.scrollBy({
-                left: direction * step,
-                behavior: reducedMotion.matches ? 'instant' : 'smooth'
-            });
+            firstVisibleTab += direction;
+            updateTabWindow();
         };
         aboutPrevButton?.addEventListener('click', () => navigateAboutTabs(-1));
         aboutNextButton?.addEventListener('click', () => navigateAboutTabs(1));
-        tabList.addEventListener('scroll', updateTabArrows, { passive: true });
-        window.addEventListener('resize', updateTabArrows);
-        if ('ResizeObserver' in window) new ResizeObserver(updateTabArrows).observe(tabList);
-
-        requestAnimationFrame(() => {
-            revealAboutTab(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || aboutTabs[0]);
-            updateTabArrows();
+        desktopTabs.addEventListener('change', () => {
+            revealAboutTab(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
         });
+        revealAboutTab(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
     }
 
     const aboutSection = document.querySelector('.about');

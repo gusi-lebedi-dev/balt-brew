@@ -3069,18 +3069,22 @@ body.feedback-modal-open {
         margin: 0 auto min(2.222222vw, 32px);
     }
 
-    .about__tabs-shell--scrollable {
-        display: grid;
-        grid-template-columns: clamp(28px, 2.5vw, 36px) minmax(0, 1fr) clamp(28px, 2.5vw, 36px);
-        align-items: center;
-        gap: min(0.486111vw, 7px);
+    .about__tabs-shell--paginated {
+        --about-arrow-size: clamp(28px, 2.5vw, 36px);
+        position: relative;
+        width: calc(min(50.763889vw, 731px) - var(--about-arrow-size));
+        max-width: calc(100% - var(--about-arrow-size));
     }
 
-    .about__tabs-shell--scrollable .about__tabs-arrow {
+    .about__tabs-shell--paginated .about__tabs-arrow {
+        position: absolute;
+        z-index: 3;
+        top: 50%;
+        transform: translateY(-50%);
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
+        width: var(--about-arrow-size);
         aspect-ratio: 1;
         padding: 0;
         border: 0;
@@ -3088,7 +3092,15 @@ body.feedback-modal-open {
         cursor: pointer;
     }
 
-    .about__tabs-shell--scrollable .about__tabs-arrow:disabled {
+    .about__tabs-shell--paginated .about__tabs-arrow--prev {
+        left: calc(5px - var(--about-arrow-size) / 2);
+    }
+
+    .about__tabs-shell--paginated .about__tabs-arrow--next {
+        right: calc(5px - var(--about-arrow-size) / 2);
+    }
+
+    .about__tabs-shell--paginated .about__tabs-arrow:disabled {
         visibility: hidden;
         pointer-events: none;
     }
@@ -3109,38 +3121,22 @@ body.feedback-modal-open {
         margin: 0;
         padding: 5px;
         gap: min(0.486111vw, 7px);
-        /* Start overflowing tabs at the left edge so every tab stays reachable. */
-        justify-content: flex-start;
-        justify-content: safe center;
-        overflow-x: hidden;
-        overflow-y: hidden;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
+        min-height: calc(min(5.555556vw, 80px) + 10px);
+        justify-content: center;
+        overflow: visible;
     }
 
-    .about__tabs::-webkit-scrollbar {
-        display: none;
-    }
-
-    .about__tabs-shell--scrollable .about__tabs {
-        overflow-x: auto;
-    }
-
-    .about__tabs-shell:not(.about__tabs-shell--scrollable) .about__card {
+    .about__tabs-shell .about__tabs .about__card {
         flex-shrink: 1;
         min-width: 0;
     }
 
-    .about__tabs-shell--scrollable .about__tabs,
-    .about__tabs-shell--scrollable .about__card {
-        cursor: grab;
-        user-select: none;
-        -webkit-user-select: none;
+    .about__tabs-shell--paginated .about__tabs .about__card {
+        flex-grow: 1;
     }
 
-    .about__tabs-shell--scrollable .about__tabs--dragging,
-    .about__tabs-shell--scrollable .about__tabs--dragging .about__card {
-        cursor: grabbing;
+    .about__tabs .about__card--outside-window {
+        display: none;
     }
 
     .about__card,
