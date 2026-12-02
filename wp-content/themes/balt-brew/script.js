@@ -273,32 +273,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const tabs = Array.from(aboutTabs);
         const desktopTabs = window.matchMedia('(min-width: 769px)');
         const visibleTabCount = 4;
+        const lastWindowStart = Math.max(0, tabs.length - visibleTabCount);
         let firstVisibleTab = 0;
+
         const updateTabWindow = () => {
             const desktop = desktopTabs.matches;
-            const lastStart = Math.max(0, tabs.length - visibleTabCount);
-            firstVisibleTab = Math.max(0, Math.min(firstVisibleTab, lastStart));
-            const activeVisible = tabs.some((tab, index) => index >= firstVisibleTab
-                && index < firstVisibleTab + visibleTabCount && tab.getAttribute('aria-selected') === 'true');
+            const activeIndex = tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true');
+            firstVisibleTab = Math.max(0, Math.min(firstVisibleTab, lastWindowStart));
+            const end = firstVisibleTab + visibleTabCount;
+
+            const activeVisible = activeIndex >= firstVisibleTab && activeIndex < end;
+            const focusableIndex = desktop && !activeVisible ? firstVisibleTab : activeIndex;
             tabs.forEach((tab, index) => {
-                const outside = index < firstVisibleTab || index >= firstVisibleTab + visibleTabCount;
-                const selected = tab.getAttribute('aria-selected') === 'true';
+                const outside = desktop
+                    ? index < firstVisibleTab || index >= end
+                    : index !== activeIndex;
                 tab.classList.toggle('about__card--outside-window', outside);
-                tab.tabIndex = desktop
-                    ? (!outside && (selected || (!activeVisible && index === firstVisibleTab)) ? 0 : -1)
-                    : (selected ? 0 : -1);
+                tab.tabIndex = index === focusableIndex ? 0 : -1;
             });
             if (aboutPrevButton) {
-                aboutPrevButton.disabled = desktop && firstVisibleTab === 0;
+                aboutPrevButton.disabled = desktop ? firstVisibleTab === 0 : tabs.length <= 1;
                 aboutPrevButton.setAttribute('aria-label', desktop ? 'Предыдущие вкладки' : 'Предыдущий раздел');
             }
             if (aboutNextButton) {
-                aboutNextButton.disabled = desktop && firstVisibleTab === lastStart;
+                aboutNextButton.disabled = desktop ? firstVisibleTab === lastWindowStart : tabs.length <= 1;
                 aboutNextButton.setAttribute('aria-label', desktop ? 'Следующие вкладки' : 'Следующий раздел');
             }
         };
-        const revealAboutTab = (tab) => {
-            const index = tabs.indexOf(tab);
+
+        const revealAboutTab = (index) => {
             if (index < firstVisibleTab) firstVisibleTab = index;
             if (index >= firstVisibleTab + visibleTabCount) firstVisibleTab = index - visibleTabCount + 1;
             updateTabWindow();
@@ -318,13 +321,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isActive = button === tab;
                     button.classList.toggle('about__card--active', isActive);
                     button.setAttribute('aria-selected', String(isActive));
-                    button.tabIndex = isActive ? 0 : -1;
                 });
 
                 aboutPanels.forEach((panel) => {
                     panel.classList.toggle('about__panel--active', panel.dataset.aboutPanel === tabId);
                 });
-                revealAboutTab(tab);
+                revealAboutTab(tabs.indexOf(tab));
                 requestAnimationFrame(() => {
                     const activePanel = Array.from(aboutPanels).find((panel) => panel.dataset.aboutPanel === tabId);
                     activePanel?.dispatchEvent(new Event('about:panel-visible'));
@@ -354,10 +356,11 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         aboutPrevButton?.addEventListener('click', () => navigateAboutTabs(-1));
         aboutNextButton?.addEventListener('click', () => navigateAboutTabs(1));
-        desktopTabs.addEventListener('change', () => {
-            revealAboutTab(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
-        });
-        revealAboutTab(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
+        const refreshTabWindow = () => {
+            revealAboutTab(tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'));
+        };
+        desktopTabs.addEventListener('change', refreshTabWindow);
+        refreshTabWindow();
     }
 
     const aboutSection = document.querySelector('.about');

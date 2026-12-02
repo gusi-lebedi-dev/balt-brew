@@ -104,7 +104,6 @@ foreach (['products', 'about', 'news', 'video', 'author'] as $home_section) {
     <?php
     $about_active_tab = array_search(true, array_column($about_tabs, 'initially_active'), true);
     $about_active_tab = $about_active_tab === false ? 0 : $about_active_tab;
-    $about_window_start = max(0, $about_active_tab - 3);
     $about_background = baltic_option_asset('about_background', 'images/about/about-desktop-bg.png');
     $about_background_mobile = baltic_option_asset('about_background_mobile', 'images/about/about-mobile-bg.png');
     $about_background_style = sprintf(
@@ -119,19 +118,19 @@ foreach (['products', 'about', 'news', 'video', 'author'] as $home_section) {
             <h2 class="about__title gold-title"><?php echo baltic_option_text('about_title', 'о нас'); ?></h2>
 
             <?php if ($about_tabs) : ?>
-                <div class="about__tabs-shell<?php echo count($about_tabs) > 4 ? ' about__tabs-shell--paginated' : ''; ?>">
-                    <button type="button" class="about__tabs-arrow about__tabs-arrow--prev" aria-label="Предыдущий раздел">
+                <div class="about__tabs-shell">
+                    <button type="button" class="about__tabs-arrow about__tabs-arrow--prev" aria-label="Предыдущий раздел" disabled>
                         <img src="<?php echo esc_url(baltic_asset('images/left-arrow.png')); ?>" alt="">
                     </button>
 
-                    <div class="about__tabs" role="tablist" aria-label="О нас" style="--about-tab-count: <?php echo esc_attr((string) count($about_tabs)); ?>;">
+                    <div class="about__tabs" role="tablist" aria-label="О нас">
                         <?php foreach ($about_tabs as $tab_index => $tab) : ?>
                             <?php
                             $is_active = $tab_index === $about_active_tab;
                             ?>
                             <button
                                 type="button"
-                                class="about__card<?php echo $is_active ? ' about__card--active' : ''; ?><?php echo $tab_index < $about_window_start || $tab_index >= $about_window_start + 4 ? ' about__card--outside-window' : ''; ?>"
+                                class="about__card <?php echo $is_active ? 'about__card--active' : 'about__card--outside-window'; ?>"
                                 data-about-tab="<?php echo esc_attr((string) $tab_index); ?>"
                                 role="tab"
                                 id="about-tab-<?php echo esc_attr((string) $tab_index); ?>"
@@ -144,7 +143,7 @@ foreach (['products', 'about', 'news', 'video', 'author'] as $home_section) {
                         <?php endforeach; ?>
                     </div>
 
-                    <button type="button" class="about__tabs-arrow about__tabs-arrow--next" aria-label="Следующий раздел">
+                    <button type="button" class="about__tabs-arrow about__tabs-arrow--next" aria-label="Следующий раздел" disabled>
                         <img src="<?php echo esc_url(baltic_asset('images/right-arrow.png')); ?>" alt="">
                     </button>
                 </div>
