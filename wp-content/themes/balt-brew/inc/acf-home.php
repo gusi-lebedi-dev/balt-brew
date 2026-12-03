@@ -800,7 +800,9 @@ function baltic_about_content_html(string $text): string
         $text = wpautop($text);
     }
 
-    return wp_kses_post($text);
+    // KSES strips responsive image attributes added by ACF. Regenerate them
+    // from attachment metadata after sanitizing, preserving the display size.
+    return wp_filter_content_tags(wp_kses_post($text), 'baltic_about_content');
 }
 
 function baltic_home_about_tabs(): array
