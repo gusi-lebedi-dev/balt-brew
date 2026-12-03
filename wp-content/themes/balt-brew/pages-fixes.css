@@ -3539,7 +3539,7 @@ body.feedback-modal-open {
 
 .about__content-text img {
     display: block;
-    max-width: 100%;
+    max-width: 500px;
     height: auto;
     margin: 20px auto;
 }
