@@ -642,6 +642,10 @@ body {
 
 /* About tabs: inactive, hover and active states. */
 .about__card {
+    /* Size the frame slices from the original 840 × 266 artwork. */
+    --about-frame-side: calc(var(--about-frame-height) * 150 / 266);
+    --about-frame-rim: calc(var(--about-frame-height) * 44 / 266);
+    --about-frame-gear-half: calc(var(--about-frame-height) * 63 / 266);
     opacity: 0.7 !important;
     transition: opacity 0.2s ease;
 }
@@ -1025,13 +1029,15 @@ body {
     }
 
     .about__tabs-shell {
+        --about-arrow-size: clamp(36px, 11.25vw, 46px);
+        --about-tabs-max-width: calc(100% - 2 * var(--about-arrow-size) - 16px);
         position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
         width: fit-content;
-        min-width: min(234px, calc(100% - 88px));
-        max-width: calc(100% - 88px);
+        min-width: min(234px, var(--about-tabs-max-width));
+        max-width: var(--about-tabs-max-width);
         aspect-ratio: auto;
         margin: 0 auto 24px;
     }
@@ -1051,17 +1057,19 @@ body {
     .about__card[data-pos="center"],
     .about__card[data-pos="left"],
     .about__card[data-pos="right"] {
+        --about-frame-height: 74px;
         grid-area: 1 / 1;
         display: none;
         width: 100% !important;
         height: auto;
-        min-height: 74px;
+        min-height: var(--about-frame-height);
         margin: 0;
         padding: 10px 12px;
         flex: none;
         border: solid transparent;
-        border-width: 12px 44px;
-        border-image: url('images/about/label-frame.png') 44 160 fill stretch;
+        border-width: var(--about-frame-rim) var(--about-frame-side);
+        border-image: url('images/about/label-frame.png') 70 150 fill stretch;
+        border-image-width: calc(50% - var(--about-frame-gear-half)) 1;
         background: none;
     }
 
@@ -1087,8 +1095,8 @@ body {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 52px;
-        height: 52px;
+        width: var(--about-arrow-size);
+        height: var(--about-arrow-size);
         margin: 0;
         padding: 0;
         border: 0;
@@ -1105,11 +1113,11 @@ body {
     }
 
     .about__tabs-arrow--prev {
-        left: -24px;
+        left: calc(1px - var(--about-arrow-size));
     }
 
     .about__tabs-arrow--next {
-        right: -24px;
+        right: calc(1px - var(--about-arrow-size));
     }
 
     .about__content {
@@ -3082,16 +3090,15 @@ body.feedback-modal-open {
         display: grid;
         grid-template-columns: var(--about-arrow-size) minmax(0, 1fr) var(--about-arrow-size);
         align-items: center;
-        gap: 4px;
+        gap: clamp(1px, 3px - 0.14vw, 2px);
         flex: none;
         width: fit-content;
-        max-width: min(60vw, 852px, 100%);
+        max-width: min(63vw, 872px, 100%);
         min-width: 0;
         margin: 0 auto min(2.222222vw, 32px);
     }
 
     .about__tabs-arrow {
-        z-index: 1;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -3101,14 +3108,6 @@ body.feedback-modal-open {
         border: 0;
         background: transparent;
         cursor: pointer;
-    }
-
-    .about__tabs-arrow--prev {
-        transform: translateX(12px);
-    }
-
-    .about__tabs-arrow--next {
-        transform: translateX(-12px);
     }
 
     .about__tabs-arrow img {
@@ -3141,30 +3140,32 @@ body.feedback-modal-open {
     .about__card[data-pos="center"],
     .about__card[data-pos="left"],
     .about__card[data-pos="right"] {
+        --about-frame-height: clamp(33px, 3.888889vw, 56px);
         flex: 0 1 auto;
         width: max-content;
         height: auto;
-        min-height: clamp(43px, 4.166667vw, 60px);
+        min-height: var(--about-frame-height);
         margin: 0;
-        padding: 6px clamp(4px, 0.555556vw, 8px);
-        min-width: min(12vw, 148px);
+        padding: 8px clamp(3px, 0.44vw, 6px);
+        min-width: min(13vw, 174px);
         max-width: 42%;
         border: solid transparent;
-        border-width: clamp(8px, 0.7vw, 10px) clamp(13px, 2.1vw - 3px, 27px);
-        border-image: url('images/about/about-tab-frame.png') 60 220 fill stretch;
+        border-width: var(--about-frame-rim) var(--about-frame-side);
+        border-image: url('images/about/label-frame.png') 70 150 fill stretch;
+        /* Keep the middle slice the same height when the label wraps. */
+        border-image-width: calc(50% - var(--about-frame-gear-half)) 1;
         background: none;
         opacity: 0.7 !important;
     }
 
     .about__card--active,
     .about__card.about__card--active[data-pos] {
+        --about-frame-height: clamp(41px, 4.722222vw, 68px);
         flex-basis: auto;
         width: max-content;
         height: auto;
-        min-height: clamp(54px, 5.277778vw, 76px);
-        min-width: min(14.7vw, 176px);
+        min-width: min(15.45vw, 212px);
         padding-block: 8px;
-        border-width: clamp(9px, 0.9vw, 13px) clamp(17px, 2.2vw, 32px);
         opacity: 1 !important;
     }
 
@@ -3181,7 +3182,7 @@ body.feedback-modal-open {
     }
 
     .about__card--active .about__card-label {
-        font-size: clamp(17px, 1.527778vw, 22px);
+        font-size: clamp(16px, 1.527778vw, 22px);
     }
 
     .about__content {
