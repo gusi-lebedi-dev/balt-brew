@@ -3543,6 +3543,10 @@ body.feedback-modal-open {
     max-width: 500px;
     height: auto;
     margin: 20px auto;
+    
+    @media screen and (max-width: 768px) {
+        max-width: 250px;
+    }
 }
 
 .about__content-text figure,
