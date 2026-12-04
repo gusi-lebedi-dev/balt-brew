@@ -1030,7 +1030,7 @@ body {
 
     .about__tabs-shell {
         --about-arrow-size: clamp(36px, 11.25vw, 46px);
-        --about-tabs-max-width: calc(100% - 2 * var(--about-arrow-size) - 16px);
+        --about-tabs-max-width: calc(100% - 2 * var(--about-arrow-size) - 40px);
         position: relative;
         display: flex;
         align-items: center;
@@ -3093,7 +3093,8 @@ body.feedback-modal-open {
         gap: clamp(1px, 3px - 0.14vw, 2px);
         flex: none;
         width: fit-content;
-        max-width: min(63vw, 872px, 100%);
+        /* Keep both arrow columns inside the border drawn on the background. */
+        max-width: min(50vw, 720px, 100%);
         min-width: 0;
         margin: 0 auto min(2.222222vw, 32px);
     }

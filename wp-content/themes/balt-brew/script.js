@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (aboutTabs.length && aboutPanels.length) {
         const tabs = Array.from(aboutTabs);
         const desktopTabs = window.matchMedia('(min-width: 769px)');
-        const visibleTabCount = 4;
+        const visibleTabCount = 3;
         const lastWindowStart = Math.max(0, tabs.length - visibleTabCount);
         let firstVisibleTab = 0;
 
